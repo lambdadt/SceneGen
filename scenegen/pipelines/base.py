@@ -38,10 +38,11 @@ class Pipeline:
 
         _models = {}
         for k, v in args['models'].items():
-            try:
-                _models[k] = models.from_pretrained(f"{path}/{v}")
-            except:
-                _models[k] = models.from_pretrained(v)
+            _models[k] = models.from_pretrained(f"{path}/{v}")
+            #try:
+            #    _models[k] = models.from_pretrained(f"{path}/{v}")
+            #except:
+            #    _models[k] = models.from_pretrained(v)
 
         new_pipeline = Pipeline(_models)
         new_pipeline._pretrained_args = args

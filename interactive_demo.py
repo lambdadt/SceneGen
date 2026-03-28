@@ -2,6 +2,23 @@ import os
 os.environ['ATTN_BACKEND'] = 'xformers'     # Can be 'flash-attn' or 'xformers', default is 'flash-attn'
 os.environ['SPCONV_ALGO'] = 'native'        # Can be 'native' or 'auto', default is 'auto'.
 
+
+# ====== HUGGINGFACE HUB SHIM START ======
+# This prevents legacy Gradio components from crashing without breaking modern ML libraries
+import huggingface_hub
+if not hasattr(huggingface_hub, 'HfFolder'):
+    class HfFolder:
+        @staticmethod
+        def get_token():
+            return getattr(huggingface_hub, 'get_token', lambda: None)()
+    huggingface_hub.HfFolder = HfFolder
+
+if not hasattr(huggingface_hub, 'whoami'):
+    def whoami(*args, **kwargs):
+        return {"name": "local_user", "fullname": "Local User"}
+    huggingface_hub.whoami = whoami
+# ====== HUGGINGFACE HUB SHIM END ======
+
 import random
 import tempfile
 from typing import *
@@ -10,7 +27,8 @@ import numpy as np
 import torch
 from gradio_image_prompter import ImagePrompter
 from gradio_litmodel3d import LitModel3D
-from huggingface_hub import snapshot_download
+#from huggingface_hub import snapshot_download
+
 from PIL import Image
 from scenegen.pipelines import SceneGenImageToScenePipeline
 from scenegen.utils.grounding_sam import plot_segmentation, segment
@@ -21,7 +39,7 @@ from sam2.sam2_image_predictor import SAM2ImagePredictor
 # Model paths
 sam2_checkpoint = "./checkpoints/sam2-hiera-large/sam2_hiera_large.pt"
 sam2_model_cfg = "configs/sam2/sam2_hiera_l.yaml"
-scenegen_checkpoint = "checkpoints/scenegen"
+scenegen_checkpoint = "./checkpoints/SceneGen"
 
 sam2_predictor = SAM2ImagePredictor(
     build_sam2(sam2_model_cfg, sam2_checkpoint),

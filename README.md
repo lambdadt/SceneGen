@@ -36,9 +36,21 @@ This repository contains the official PyTorch implementation of SceneGen: https:
 2. Install the dependencies:
     Create a new conda environment named `scenegen` and install the dependencies:
     ```sh
-    . ./setup.sh --new-env --basic --xformers --flash-attn --diffoctreerast --spconv --mipgaussian --kaolin --nvdiffrast --demo
+    #. ./setup.sh --new-env --basic --xformers --flash-attn --diffoctreerast --spconv --mipgaussian --kaolin --nvdiffrast --demo
+    # Go through the sections in the setup script one-by-one.
+    # Tested with pytorch 2.8.0, CUDA 12.8, Python 3.10
+    # Skipped FlashAttention
+
+    # If you encounter a "torch not found" error, rerun `pip install` with `--no-build-isolation` command.
+    # For kaolin (https://kaolin.readthedocs.io/en/latest/notes/installation.html):
+    # pip install kaolin==0.18.0 -f https://nvidia-kaolin.s3.us-east-2.amazonaws.com/torch-2.8.0_cu128.html
+    # Use `environment_backup.yaml` for version reference
+
     ```
     The detailed usage of `setup.sh` can be found by running `. ./setup.sh --help`.
+
+Note: I only tested the interactive Gradio demo
+Ensure that models are loaded from local files (manually downloaded in earlier steps) instead of directly from Hugging Face whenever possible.
 
 ### Pretrained Models
 1. First, create a directory in the SceneGen folder to store the checkpoints:
